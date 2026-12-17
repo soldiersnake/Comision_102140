@@ -79,7 +79,7 @@ Así todos los alumnos tienen el mismo código, y los tests encuentran lo que bu
 Para cada paso: `@spec-paso N` → aprobar la spec → `@spec-implement N` → commit.
 El agente marca `[x]` cuando el paso pasó todos sus criterios.
 
-- [ ] **Paso 1 · Preparar la carpeta (a partir de la pre-entrega 1)**
+- [x] **Paso 1 · Preparar la carpeta (a partir de la pre-entrega 1)**
   - Spec: `specs/spec-01.md`
   - Borrar `base.py`, los 3 `cliente_*.py`, `fabrica.py` y las versiones intermedias (`versiones/` o `fabrica_v1_*.py`, si existen).
   - Si el `.venv` vino copiado de otra carpeta, borrarlo y crear uno nuevo (`python -m venv .venv`): un entorno virtual no funciona si se lo cambia de carpeta. Si ya existe uno creado en esta carpeta (está activo), **dejarlo**.
@@ -87,40 +87,40 @@ El agente marca `[x]` cuando el paso pasó todos sus criterios.
   - Agregar `.pytest_cache/` al `.gitignore`.
   - Verificar: `python -c "from config import settings; print(settings.llm_provider)"` → muestra `mock` (o el proveedor de tu `.env`).
 
-- [ ] **Paso 2 · El formulario (`schemas.py`)**
+- [x] **Paso 2 · El formulario (`schemas.py`)**
   - Spec: `specs/spec-02.md`
   - Reemplazar el contenido por `AnalisisTecnico` con `tecnologias` (lista no vacía), `nivel_de_criticidad` (baja, media o alta) y `resumen_tecnico`.
   - Verificar: crear uno con criticidad `"urgente"` tiene que dar `ValidationError`.
 
-- [ ] **Paso 3 · El prompt (`chain.py`, archivo nuevo)**
+- [x] **Paso 3 · El prompt (`chain.py`, archivo nuevo)**
   - Spec: `specs/spec-03.md`
   - Un `ChatPromptTemplate` con un mensaje *system* (las instrucciones) y uno *human* con el hueco `{texto}`.
   - Verificar: `python -c "from chain import prompt; print(prompt.invoke({'texto': 'Redis no responde'}).to_string())"` → muestra los 2 mensajes.
 
-- [ ] **Paso 4 · El modelo (`chain.py`)**
+- [x] **Paso 4 · El modelo (`chain.py`)**
   - Spec: `specs/spec-04.md`
   - `crear_extractor()`: según `LLM_PROVIDER` devuelve OpenAI o Anthropic con `with_structured_output(AnalisisTecnico)`, o `RunnableLambda(extractor_falso)` para `mock`.
   - `extractor_falso(mensajes)`: devuelve siempre el mismo `AnalisisTecnico` (sin key, sin gastar).
   - Verificar: `python -c "from chain import crear_extractor; print(crear_extractor().invoke('hola'))"` → muestra un `AnalisisTecnico`.
 
-- [ ] **Paso 5 · La cadena y los reintentos (`chain.py`)**
+- [x] **Paso 5 · La cadena y los reintentos (`chain.py`)**
   - Spec: `specs/spec-05.md`
   - `crear_cadena(extractor=None)`: `prompt | extractor.with_retry(...)` (hasta 3 intentos si el formulario viene mal). Si no le pasan extractor, usa `crear_extractor()`.
   - `process_text(texto, cadena=None)`: async, usa `ainvoke`, escribe un log de éxito o de error y devuelve `None` si todo falla (no rompe el programa).
   - Verificar: `python -c "import asyncio; from chain import process_text; print(asyncio.run(process_text('Redis no responde')))"` → muestra un `AnalisisTecnico`.
 
-- [ ] **Paso 6 · El ejemplo (`main.py`)**
+- [x] **Paso 6 · El ejemplo (`main.py`)**
   - Spec: `specs/spec-06.md`
   - Reemplazar el contenido: analiza un log de error de ejemplo e imprime el resultado como JSON.
   - Verificar: `python main.py` → muestra el JSON con los 3 campos.
 
-- [ ] **Paso 7 · Los tests (`tests/` y `pytest.ini`, nuevos)**
+- [x] **Paso 7 · Los tests (`tests/` y `pytest.ini`, nuevos)**
   - Spec: `specs/spec-07.md`
   - Un test por cada caso de prueba de `SPEC.md`, con los nombres de la tabla de arriba y modelos falsos (le pasan el modelo falso a `crear_cadena`).
   - `tests/__init__.py` vacío y `pytest.ini` con `pythonpath = .`.
   - Verificar: `python -m pytest -v` → `3 passed`.
 
-- [ ] **Paso 8 · El README**
+- [x] **Paso 8 · El README**
   - Spec: `specs/spec-08.md`
   - Reemplazar el contenido: cómo instalarlo, cómo correrlo y un ejemplo de salida JSON.
   - Verificar: seguir el README en una carpeta nueva y que funcione.

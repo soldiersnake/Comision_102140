@@ -1,48 +1,34 @@
-"""Punto de entrada: pregunta "¿Qué es la entropía?" en modo normal y en streaming.
+"""El ejemplo que se puede correr (último eslabón del flujo: texto → prompt → modelo → AnalisisTecnico).
 
-Correr:  python main.py
-Cambiá LLM_PROVIDER en el .env (openai | anthropic | mock) y volvé a correr: este archivo no cambia.
+Toma un log de error de ejemplo, lo analiza con `process_text()` y muestra el
+resultado como JSON en la consola.
 """
 
-import asyncio
+import asyncio  # corre funciones async desde un archivo normal
 
-from fabrica import ERRORES_PROVEEDOR, crear_cliente, generar_con_reintentos
-from schemas import ChatMessage, GenerationParams
+from chain import process_text  # la función principal de la cadena (paso 5)
 
 
+# EL LOG DE EJEMPLO: el texto técnico que vamos a analizar (el de la SPEC).
+LOG_DE_EJEMPLO = (
+    "ERROR 503 en /api/pedidos: la API en FastAPI no responde en horario pico. "
+    "Redis devuelve timeouts y PostgreSQL llegó al máximo de conexiones."
+)
+
+
+# FUNCIÓN PRINCIPAL DEL EJEMPLO: analiza el log y muestra el JSON.
 async def main():
-    try:
-        cliente = crear_cliente()
-    except ValueError as error:  # por ejemplo: falta la API key
-        print(f"❌ {error}")
+    """Corre el ejemplo: analiza el log de ejemplo y muestra el resultado como JSON."""
+    resultado = await process_text(LOG_DE_EJEMPLO)
+
+    if resultado is None:  # si todo falló, avisamos y terminamos sin explotar
+        print("No se pudo analizar el texto.")
         return
 
-    mensajes = [
-        ChatMessage(
-            role="system",
-            content="Sos un profesor de física. Respondé en dos oraciones.",
-        ),
-        ChatMessage(role="user", content="¿Qué es la entropía?"),
-    ]
-    params = GenerationParams(max_tokens=1000)  # sin temperature: cada modelo usa su valor por defecto
-
-    # 1) Modo normal: esperamos la respuesta completa
-    print("--- Modo normal ---")
-    respuesta = await generar_con_reintentos(cliente, mensajes, params)
-    if respuesta:
-        print(f"[{respuesta.provider}] {respuesta.content}")
-
-    # 2) Modo streaming: mostramos cada pedacito apenas llega
-    print("\n--- Modo streaming ---")
-    try:
-        async for pedazo in cliente.stream(mensajes, params):
-            print(
-                pedazo, end="", flush=True
-            )  # end="": no salta de línea; flush: muestra ya
-        print()
-    except ERRORES_PROVEEDOR as error:
-        print(f"\n❌ Se cortó el streaming: {type(error).__name__}")
+    # model_dump_json: pasa el objeto Pydantic a texto JSON (como JSON.stringify en JS)
+    print(resultado.model_dump_json(indent=2))
 
 
+# Solo corre si ejecutás el archivo directamente: python main.py
 if __name__ == "__main__":
-    asyncio.run(main())  # arranca el event loop y ejecuta main()
+    asyncio.run(main())

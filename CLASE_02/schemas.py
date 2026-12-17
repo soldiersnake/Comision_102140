@@ -1,30 +1,23 @@
-"""Modelos de datos con Pydantic (son como los schemas de Zod en TypeScript).
+"""El formulario que completa el modelo (último eslabón del flujo: texto → prompt → modelo → AnalisisTecnico).
 
-Pydantic revisa los datos al crearlos: si algo no cumple, lanza un error.
+Pydantic revisa los datos al crearlos: si algo no cumple, lanza un ValidationError
+(es como Zod en JavaScript: el schema valida y corta si viene mal).
 """
 
-from typing import Literal
+from typing import Literal  # Literal: limita el valor a una lista de opciones fijas
 
 from pydantic import BaseModel, Field
 
 
-class ChatMessage(BaseModel):
-    """Un mensaje de la conversación."""
+# EL FORMULARIO: lo que tiene que devolver el análisis de un texto técnico.
+class AnalisisTecnico(BaseModel):
+    """El análisis ordenado de un texto: recibe los 3 campos y los valida al crearlos."""
 
-    role: Literal["system", "user", "assistant"]  # solo acepta estos 3 valores
-    content: str = Field(min_length=1)  # el texto no puede estar vacío
+    # La lista no puede quedar vacía: del texto siempre se saca al menos una tecnología.
+    tecnologias: list[str] = Field(min_length=1)
 
+    # Solo acepta estos 3 valores (como un select con opciones fijas).
+    nivel_de_criticidad: Literal["baja", "media", "alta"]
 
-class GenerationParams(BaseModel):
-    """Parámetros para pedir una respuesta al modelo."""
-
-    # None = no se manda (los modelos nuevos de OpenAI solo aceptan 1 y Anthropic ya no la acepta)
-    temperature: float | None = Field(default=None, ge=0, le=2)  # ge = mayor o igual, le = menor o igual
-    max_tokens: int = Field(default=300, gt=0)  # gt = mayor que
-
-
-class ModelResponse(BaseModel):
-    """La respuesta, con el mismo formato venga de OpenAI, Anthropic o el mock."""
-
-    provider: str
-    content: str
+    # El resumen corto del texto (una o dos oraciones).
+    resumen_tecnico: str

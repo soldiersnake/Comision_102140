@@ -4,3 +4,5 @@ pydantic
 pydantic-settings
 langchain-core
 langchain-anthropic
+langchain-openai
+pytest
